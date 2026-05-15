@@ -1,17 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { useStore } from "../store";
 import { useAuth } from "../auth";
 import { setCourse } from "../api";
-import { BarChart, Bar, XAxis, ResponsiveContainer, Cell } from "recharts";
+import { BarChart, Bar, XAxis, ResponsiveContainer } from "recharts";
 
 const row: Variants = {
   hidden: { opacity: 0, y: 8 },
   visible: (i) => ({ opacity: 1, y: 0, transition: { delay: 0.03 * (i as number), duration: 0.25 } }),
 };
-
-const BAR_COLORS = ["#fca5a5", "#fcd34d", "#86d6a0", "#34d399"];
 
 export default function Stats() {
   const { students, assignments, distribution, courses, loading, error, load } = useStore();
@@ -20,17 +18,20 @@ export default function Stats() {
   const [activeTab, setActiveTab] = useState<"students" | "assignments">("students");
   const [selectedCourse, setSelectedCourse] = useState("");
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  const initialized = useRef(false);
 
   useEffect(() => {
-    if (courses.length > 0 && !selectedCourse) {
+    load();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (courses.length > 0 && !initialized.current) {
+      initialized.current = true;
       setSelectedCourse(courses[0].course_id);
       setCourse(courses[0].course_id);
       load();
     }
-  }, [courses]);
+  }, [courses]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleCourseChange = (courseId: string) => {
     setSelectedCourse(courseId);
@@ -74,10 +75,7 @@ export default function Stats() {
         </div>
         <div className="flex items-center gap-3">
           <span className="text-sm text-gray-400 hidden sm:inline">{email}</span>
-          <button
-            onClick={handleLogout}
-            className="text-sm text-gray-400 hover:text-red-500 transition-colors"
-          >
+          <button onClick={handleLogout} className="text-sm text-gray-400 hover:text-red-500 transition-colors">
             Log out
           </button>
         </div>
@@ -276,11 +274,16 @@ export default function Stats() {
                     className="border-b border-gray-50 hover:bg-gray-50/50"
                   >
                     <td className="py-3 px-5 text-sm text-gray-800">
-                      <Link to={`/stats/assignment/${a.assignment_id}`} className="hover:text-blue-600 hover:underline transition-colors">
+                      <Link
+                        to={`/stats/assignment/${a.assignment_id}`}
+                        className="hover:text-blue-600 hover:underline transition-colors"
+                      >
                         {a.assignment_title}
                       </Link>
                     </td>
-                    <td className="py-3 px-5 text-center text-sm text-gray-500">{a.submissions_graded} / {a.total_submissions}</td>
+                    <td className="py-3 px-5 text-center text-sm text-gray-500">
+                      {a.submissions_graded} / {a.total_submissions}
+                    </td>
                     <td className="py-3 px-5 text-center text-sm text-gray-700">{a.avg_score?.toFixed(1)}</td>
                     <td className="py-3 px-5 text-center text-sm text-gray-500">{a.min_score?.toFixed(0)}</td>
                     <td className="py-3 px-5 text-center text-sm text-gray-500">{a.max_score?.toFixed(0)}</td>
@@ -312,11 +315,7 @@ export default function Stats() {
                 margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
               >
                 <XAxis dataKey="score_bucket" hide />
-                <Bar dataKey="student_count" radius={[2, 2, 0, 0]} maxBarSize={20}>
-                  {dists.map((_, i) => (
-                    <Cell key={i} fill={BAR_COLORS[i % BAR_COLORS.length]} />
-                  ))}
-                </Bar>
+                <Bar dataKey="student_count" fill="#7c8db5" radius={[2, 2, 0, 0]} maxBarSize={20} />
               </BarChart>
             </ResponsiveContainer>
             <div className="flex justify-center gap-2 mt-1 text-[10px] text-gray-400">

@@ -41,7 +41,7 @@ export const stats = new Hono()
   .get("/courses", async (c) => {
     const teacher = c.req.header("x-teacher") || "";
     const [rows] = await bq.query(`
-      SELECT course_id, name FROM \`${PROJECT}.${DATASET}.courses\`
+      SELECT DISTINCT course_id, name FROM \`${PROJECT}.${DATASET}.courses\`
       WHERE teacher_id = '${teacher}'
       ORDER BY name
     `);
@@ -107,14 +107,16 @@ export const stats = new Hono()
     const student = rows?.[0] || { student_id: studentId, name: studentId, email: "", submissions_graded: 0, avg_pct: 0 };
 
     const [subs] = await bq.query(`
-      SELECT a.title, sr.submitted_at, g.score, g.max_score AS max, g.feedback
-      FROM \`${PROJECT}.${DATASET}.submissions\` sr
-      JOIN \`${PROJECT}.${DATASET}.assignments\` a ON sr.assignment_id = a.assignment_id
-      JOIN \`${PROJECT}.${DATASET}.courses\` c ON a.course_id = c.course_id
-      JOIN \`${PROJECT}.${DATASET}.ai_grading\` g ON sr.submission_id = g.submission_id
-      WHERE sr.student_id = '${studentId}' AND c.teacher_id = '${teacher}'
-        AND g.score = (SELECT MAX(score) FROM \`${PROJECT}.${DATASET}.ai_grading\` WHERE submission_id = sr.submission_id)
-      ORDER BY sr.submitted_at DESC
+      SELECT title, submitted_at, score, max, feedback FROM (
+        SELECT a.title, sr.submitted_at, g.score, g.max_score AS max, g.feedback,
+               ROW_NUMBER() OVER (PARTITION BY sr.submission_id ORDER BY g.score DESC) AS rn
+        FROM \`${PROJECT}.${DATASET}.submissions\` sr
+        JOIN \`${PROJECT}.${DATASET}.assignments\` a ON sr.assignment_id = a.assignment_id
+        JOIN \`${PROJECT}.${DATASET}.courses\` c ON a.course_id = c.course_id
+        JOIN \`${PROJECT}.${DATASET}.ai_grading\` g ON sr.submission_id = g.submission_id
+        WHERE sr.student_id = '${studentId}' AND c.teacher_id = '${teacher}'
+      ) WHERE rn = 1
+      ORDER BY submitted_at DESC
     `);
 
     return c.json({ ...normalize(student), submissions: subs.map(normalize) });
@@ -132,16 +134,18 @@ export const stats = new Hono()
       : { assignment_id: id, title: id, description: "", max_score: 0, due_date: "" };
 
     const [subs] = await bq.query(`
-      SELECT sr.student_id, s.name AS student_name, sr.submission_id, sr.submitted_at,
-             g.score, g.max_score AS max, g.feedback, a2.due_date
-      FROM \`${PROJECT}.${DATASET}.submissions\` sr
-      JOIN \`${PROJECT}.${DATASET}.students\` s ON sr.student_id = s.student_id
-      JOIN \`${PROJECT}.${DATASET}.ai_grading\` g ON sr.submission_id = g.submission_id
-      JOIN \`${PROJECT}.${DATASET}.assignments\` a2 ON sr.assignment_id = a2.assignment_id
-      JOIN \`${PROJECT}.${DATASET}.courses\` c2 ON a2.course_id = c2.course_id
-      WHERE sr.assignment_id = '${id}' AND c2.teacher_id = '${teacher}'
-        AND g.score = (SELECT MAX(score) FROM \`${PROJECT}.${DATASET}.ai_grading\` WHERE submission_id = sr.submission_id)
-      ORDER BY sr.submitted_at DESC
+      SELECT student_id, student_name, submitted_at, score, max, feedback, due_date FROM (
+        SELECT sr.student_id, s.name AS student_name, sr.submitted_at,
+               g.score, g.max_score AS max, g.feedback, a2.due_date,
+               ROW_NUMBER() OVER (PARTITION BY sr.submission_id ORDER BY g.score DESC) AS rn
+        FROM \`${PROJECT}.${DATASET}.submissions\` sr
+        JOIN \`${PROJECT}.${DATASET}.students\` s ON sr.student_id = s.student_id
+        JOIN \`${PROJECT}.${DATASET}.ai_grading\` g ON sr.submission_id = g.submission_id
+        JOIN \`${PROJECT}.${DATASET}.assignments\` a2 ON sr.assignment_id = a2.assignment_id
+        JOIN \`${PROJECT}.${DATASET}.courses\` c2 ON a2.course_id = c2.course_id
+        WHERE sr.assignment_id = '${id}' AND c2.teacher_id = '${teacher}'
+      ) WHERE rn = 1
+      ORDER BY submitted_at DESC
     `);
     const [total] = await bq.query(`
       SELECT COUNT(*) AS count FROM \`${PROJECT}.${DATASET}.submissions\` WHERE assignment_id = '${id}'

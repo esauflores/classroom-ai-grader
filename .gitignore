@@ -8,4 +8,7 @@ token.json
 venv/
 .venv/
 data/
-presentation.html
+*.tmp
+presentation/dist/
+presentation/node_modules/
+slides.md
