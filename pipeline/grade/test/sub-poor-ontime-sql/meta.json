@@ -1,0 +1,96 @@
+{
+  "assignment_title": "Homework 1: SQL Basics",
+  "assignment_description": "Write SQL queries to answer questions about a sample e-commerce database.",
+  "max_score": 16,
+  "files": [
+    "gs://classroom-grader-stage/submissions/sub-poor-ontime-sql/hw1_sql_queries.sql"
+  ],
+  "rubric": [
+    {
+      "name": "Correctness",
+      "levels": [
+        {
+          "name": "Excellent",
+          "points": 4
+        },
+        {
+          "name": "Good",
+          "points": 3
+        },
+        {
+          "name": "Fair",
+          "points": 2
+        },
+        {
+          "name": "Poor",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "name": "Query Efficiency",
+      "levels": [
+        {
+          "name": "Excellent",
+          "points": 4
+        },
+        {
+          "name": "Good",
+          "points": 3
+        },
+        {
+          "name": "Fair",
+          "points": 2
+        },
+        {
+          "name": "Poor",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "name": "Readability",
+      "levels": [
+        {
+          "name": "Excellent",
+          "points": 4
+        },
+        {
+          "name": "Good",
+          "points": 3
+        },
+        {
+          "name": "Fair",
+          "points": 2
+        },
+        {
+          "name": "Poor",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "name": "Edge Cases",
+      "levels": [
+        {
+          "name": "Excellent",
+          "points": 4
+        },
+        {
+          "name": "Good",
+          "points": 3
+        },
+        {
+          "name": "Fair",
+          "points": 2
+        },
+        {
+          "name": "Poor",
+          "points": 1
+        }
+      ]
+    }
+  ],
+  "submitted_at": "2025-09-14T14:30:00",
+  "due_date": "2025-09-15T23:59:00"
+}

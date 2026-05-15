@@ -1,0 +1,96 @@
+{
+  "assignment_title": "Homework 2: Pipeline Design",
+  "assignment_description": "Design a batch data pipeline for processing daily sales logs. Provide architecture diagram and rationale.",
+  "max_score": 16,
+  "files": [
+    "gs://classroom-grader-stage/submissions/sub-poor-ontime-text/pipeline_design_document.txt"
+  ],
+  "rubric": [
+    {
+      "name": "Architecture",
+      "levels": [
+        {
+          "name": "Excellent",
+          "points": 4
+        },
+        {
+          "name": "Good",
+          "points": 3
+        },
+        {
+          "name": "Fair",
+          "points": 2
+        },
+        {
+          "name": "Poor",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "name": "Rationale",
+      "levels": [
+        {
+          "name": "Excellent",
+          "points": 4
+        },
+        {
+          "name": "Good",
+          "points": 3
+        },
+        {
+          "name": "Fair",
+          "points": 2
+        },
+        {
+          "name": "Poor",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "name": "Scalability",
+      "levels": [
+        {
+          "name": "Excellent",
+          "points": 4
+        },
+        {
+          "name": "Good",
+          "points": 3
+        },
+        {
+          "name": "Fair",
+          "points": 2
+        },
+        {
+          "name": "Poor",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "name": "Presentation",
+      "levels": [
+        {
+          "name": "Excellent",
+          "points": 4
+        },
+        {
+          "name": "Good",
+          "points": 3
+        },
+        {
+          "name": "Fair",
+          "points": 2
+        },
+        {
+          "name": "Poor",
+          "points": 1
+        }
+      ]
+    }
+  ],
+  "submitted_at": "2025-09-28T12:00:00",
+  "due_date": "2025-10-01T23:59:00"
+}

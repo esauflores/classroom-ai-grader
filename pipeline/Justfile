@@ -1,0 +1,32 @@
+mod extract
+mod grade
+
+project := env("GCP_PROJECT_ID", "")
+location := env("GCP_LOCATION", "US")
+dataset := env("GCP_DATASET_ID", "classroom_grader")
+bucket := env("GCP_BUCKET_NAME", "")
+model := env("AI_MODEL", "gemini-2.5-flash")
+sa_name := "classroom-grader-sa@" + project + ".iam.gserviceaccount.com"
+job_name := "classroom-grader-pipeline"
+
+run:
+    uv run run.py
+
+setup-gcp:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo "=== Enabling APIs ==="
+    gcloud services enable run.googleapis.com cloudbuild.googleapis.com --project={{ project }}
+
+    echo "=== Deploying Cloud Run Job from source ==="
+    gcloud run jobs deploy {{ job_name }} \
+        --source=. \
+        --region={{ location }} \
+        --project={{ project }} \
+        --service-account={{ sa_name }} \
+        --set-env-vars="GCP_PROJECT_ID={{ project }},GCP_DATASET_ID={{ dataset }},GCP_LOCATION={{ location }},AI_MODEL={{ model }},GCP_BUCKET_NAME={{ bucket }}"
+
+    echo ""
+    echo "Deploy complete. Run with:"
+    echo "  gcloud run jobs execute {{ job_name }} --region={{ location }} --project={{ project }}"

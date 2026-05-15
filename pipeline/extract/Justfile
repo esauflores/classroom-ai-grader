@@ -1,0 +1,5 @@
+upload-test:
+    uv run test/upload.py
+
+run:
+    uv run run.py

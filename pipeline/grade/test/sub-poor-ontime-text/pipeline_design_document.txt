@@ -1,0 +1,1 @@
+Just put files in a bucket and run a script.
